@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>ブロックライツパズル | 脳トレ</title>
+<style>
+  :root{
+    --body-cream:#eae4d6;
+    --body-cream-edge:#d9d1bd;
+    --panel:#c9c2ae;
+    --panel-dark:#b6ae98;
+    --dot-off:#f4f1e9;
+    --dot-off-shadow:#c7c0ab;
+    --ui-bg:#f4f5f7;
+    --ink:#2b2a26;
+    --sub:#7a7566;
+    --red:#e64b3c;
+    --blue:#2f7bd6;
+    --yellow:#f2b537;
+    --green:#3fae6a;
+    --red-d:#b8382c;
+    --blue-d:#215a9c;
+    --yellow-d:#c98f16;
+    --green-d:#2c8350;
+    --white:#ffffff;
+    --neutral:#c2b280;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--ui-bg);
+    font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .page{
+    max-width:620px;
+    margin:0 auto;
+    padding:18px 14px 40px;
+  }
+  header{
+    text-align:center;
+    margin-bottom:14px;
+  }
+  header h1{
+    font-size:22px;
+    margin:0 0 4px;
+    letter-spacing:.02em;
+  }
+  header p{
+    margin:0;
+    font-size:12.5px;
+    color:var(--sub);
+  }
+
+  .mode-toggle{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .mode-btn{
+    flex:1;
+    border:2px solid transparent;
+    background:var(--white);
+    border-radius:12px;
+    padding:8px 6px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:1px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+    transition:border-color .15s, background .15s;
+  }
+  .mode-btn .mode-name{
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.04em;
+    color:var(--sub);
+  }
+  .mode-btn .mode-desc{
+    font-size:10.5px;
+    color:var(--sub);
+  }
+  .mode-btn.active{
+    border-color:var(--blue);
+    background:#eef4fc;
+  }
+  .mode-btn.active .mode-name{color:var(--blue-d);}
+  .mode-btn.active .mode-desc{color:var(--blue-d);}
+
+  .statbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--white);
+    border-radius:14px;
+    padding:10px 16px;
+    margin-bottom:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+    font-size:13px;
+  }
+  .statbar .stat{text-align:center;}
+  .statbar .stat b{
+    display:block;
+    font-size:17px;
+    font-weight:700;
+  }
+  .statbar .stat span{color:var(--sub); font-size:11px;}
+
+  /* ===== device shell (matches the real console layout) ===== */
+  .device{
+    background:linear-gradient(180deg, var(--body-cream), var(--body-cream-edge));
+    border-radius:26px;
+    padding:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.5);
+    display:flex;
+    gap:18px;
+    align-items:stretch;
+  }
+  .device-left{
+    width:120px;
+    flex:0 0 120px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    padding:4px 0;
+  }
+  .device-right{
+    flex:1;
+    background:var(--panel);
+    border-radius:16px;
+    padding:10px;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.18);
+    position:relative;
+  }
+
+  .challenge-overlay{
+    position:absolute;
+    inset:0;
+    border-radius:16px;
+    background:rgba(42,41,37,.72);
+    backdrop-filter:blur(2px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    text-align:center;
+  }
+  .challenge-overlay.hidden{display:none;}
+  .overlay-card{
+    max-width:280px;
+  }
+  .overlay-title{
+    color:#fff;
+    font-size:19px;
+    font-weight:800;
+    margin:0 0 6px;
+  }
+  .overlay-desc{
+    color:#e4e0d5;
+    font-size:12.5px;
+    margin:0 0 16px;
+    line-height:1.6;
+  }
+  .overlay-btn{
+    background:linear-gradient(180deg,#ffd873,#f2b537);
+    color:#4a3400;
+    border:none;
+    border-radius:24px;
+    padding:12px 28px;
+    font-size:15px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.3);
+    transition:transform .1s;
+  }
+  .overlay-btn:active{transform:scale(.95);}
+
+  /* logo / current color indicator */
+  .logo-badge{
+    width:78px;height:78px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .logo-badge svg{width:100%;height:100%;}
+
+  .goal-caption{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--sub);
+    margin-top:2px;
+    line-height:1.4;
+  }
+  .goal-caption b{
+    display:block;
+    font-size:13.5px;
+    color:var(--ink);
+  }
+
+  /* control buttons: power / back / forward */
+  .btn-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:10px 0 6px;
+  }
+  .round-btn{
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 2px 4px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:transform .1s;
+  }
+  .round-btn:active{transform:scale(.92);}
+  .power-btn{
+    width:40px;height:40px;
+    background:radial-gradient(circle at 35% 30%, #ff6a58, var(--red-d));
+    color:#fff;
+    font-size:15px;
+  }
+  .nav-btn{
+    width:30px;height:30px;
+    background:linear-gradient(180deg,#efece3,#d8d2c1);
+    color:#6c665a;
+    font-size:12px;
+  }
+  .btn-labels{
+    display:flex;
+    gap:6px;
+    font-size:9.5px;
+    color:var(--sub);
+    margin-bottom:10px;
+  }
+  .btn-labels span{width:40px; text-align:center;}
+  .btn-labels span:nth-child(2), .btn-labels span:nth-child(3){width:30px;}
+
+  /* progress bar (time-limit challenge) */
+  .progress-wrap{
+    width:100%;
+  }
+  .progress-track{
+    width:100%;
+    height:12px;
+    background:#d8d1bd;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.25);
+  }
+  .progress-fill{
+    height:100%;
+    width:100%;
+    background:linear-gradient(90deg,#7fd6d6,#4fb8c9);
+    transition:width 1s linear;
+  }
+  .progress-caption{
+    font-size:9.5px;
+    color:var(--sub);
+    text-align:center;
+    margin-top:4px;
+  }
+
+  /* puzzle zone: 8x8 circular LEDs */
+  .board{
+    display:grid;
+    grid-template-columns:repeat(8, 1fr);
+    grid-template-rows:repeat(8, 1fr);
+    gap:6px;
+    aspect-ratio:1/1;
+  }
+  .cell{
+    background:var(--dot-off);
+    border-radius:50%;
+    box-shadow:inset 0 2px 3px var(--dot-off-shadow), inset 0 -1px 1px rgba(255,255,255,.6);
+    position:relative;
+    transition:background .12s ease, box-shadow .12s ease;
+  }
+  .cell.target{
+    box-shadow:inset 0 0 0 2.5px var(--target-c, transparent), 0 0 6px 1px color-mix(in srgb, var(--target-c,#999) 55%, transparent);
+    background:color-mix(in srgb, var(--target-c, #999) 22%, var(--dot-off));
+  }
+  .cell.target.neutral{
+    background:#ffffff;
+    box-shadow:inset 0 0 0 2.5px #2b2a26, 0 0 8px 2px rgba(0,0,0,.28);
+  }
+  .cell.filled{
+    box-shadow:0 0 8px 2px color-mix(in srgb, var(--target-c,#999) 70%, transparent), inset 0 -2px 3px rgba(0,0,0,.15);
+  }
+  .cell.hint-flash{
+    animation:pulse 1s ease-in-out 2;
+  }
+  @keyframes pulse{
+    0%,100%{filter:brightness(1);}
+    50%{filter:brightness(1.6);}
+  }
+  .cell.bad-flash{
+    animation:shake .3s ease;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-2px);}
+    75%{transform:translateX(2px);}
+  }
+
+  .controls-row{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+  }
+  .ctrl-btn{
+    flex:1;
+    background:#3a3f4a;
+    color:#e8eaee;
+    border:none;
+    border-radius:10px;
+    padding:10px 6px;
+    font-size:12.5px;
+    font-weight:600;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .ctrl-btn:active{background:#4a505d;}
+  .ctrl-btn .ic{font-size:16px;}
+
+  /* ===== hand-held blocks (separate from the console, like the real pouch of pieces) ===== */
+  .pouch-wrap{
+    margin-top:16px;
+    background:#fff;
+    border-radius:16px;
+    padding:14px 12px 6px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .pouch-title{
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--sub);
+    margin:0 0 8px 2px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .pouch-title .bag-ic{font-size:14px;}
+
+  .color-tabs.hidden{display:none;}
+  .color-tabs{
+    display:flex;
+    gap:6px;
+    margin-bottom:10px;
+  }
+  .color-tab{
+    flex:1;
+    border:none;
+    border-radius:8px;
+    padding:7px 4px;
+    font-size:11.5px;
+    font-weight:700;
+    color:#fff;
+    opacity:.32;
+    cursor:pointer;
+    transition:opacity .15s, transform .1s;
+  }
+  .color-tab.active{opacity:1;}
+  .color-tab:active{transform:scale(.96);}
+  .color-tab.red{background:var(--red);}
+  .color-tab.blue{background:var(--blue);}
+  .color-tab.yellow{background:var(--yellow); color:#4a3400;}
+  .color-tab.green{background:var(--green);}
+
+  .piece-tray{
+    display:flex;
+    gap:10px;
+    overflow-x:auto;
+    padding:4px 2px 14px;
+  }
+  .piece-card{
+    flex:0 0 auto;
+    background:#f2f1ec;
+    border-radius:10px;
+    padding:8px;
+    border:2px solid transparent;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .piece-card.selected{
+    border-color:var(--ink);
+    background:#e9e7de;
+  }
+  .piece-grid{
+    display:grid;
+    gap:2px;
+  }
+  .piece-block{
+    width:14px;height:14px;
+    border-radius:3px;
+  }
+  .piece-block.empty{background:transparent;}
+
+  footer{
+    text-align:center;
+    margin-top:18px;
+    font-size:11px;
+    color:var(--sub);
+  }
+
+  .toast{
+    position:fixed;
+    left:50%;top:20px;
+    transform:translateX(-50%) translateY(-20px);
+    background:var(--ink);
+    color:#fff;
+    padding:10px 20px;
+    border-radius:20px;
+    font-size:13.5px;
+    font-weight:600;
+    opacity:0;
+    transition:opacity .25s, transform .25s;
+    pointer-events:none;
+    z-index:50;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  @media (max-width:460px){
+    .device{flex-direction:column;}
+    .device-left{
+      width:100%;
+      flex-direction:row;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .logo-badge{width:52px;height:52px;}
+    .goal-caption{display:none;}
+    .btn-row{margin:0;}
+    .progress-wrap{max-width:110px;}
+  }
+  @media (max-width:380px){
+    header h1{font-size:19px;}
+    .piece-block{width:12px;height:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>ブロックライツパズル</h1>
+    <p>光ったマスを、ブロックでぴったり埋めよう（EASY：色の指定あり／HARD：色の指定なし）</p>
+  </header>
+
+  <div class="mode-toggle" id="modeToggle">
+    <button class="mode-btn active" data-mode="easy">
+      <span class="mode-name">EASY</span>
+      <span class="mode-desc">色の指定あり</span>
+    </button>
+    <button class="mode-btn" data-mode="hard">
+      <span class="mode-name">HARD</span>
+      <span class="mode-desc">色の指定なし</span>
+    </button>
+  </div>
+
+  <div class="statbar">
+    <div class="stat"><b id="statLevel">1</b><span>もんだい</span></div>
+    <div class="stat"><b id="statTime">02:00</b><span>のこり時間</span></div>
+    <div class="stat"><b id="statScore">0</b><span>クリア数</span></div>
+  </div>
+
+  <div class="device">
+    <div class="device-left">
+      <div>
+        <div class="logo-badge" id="logoBadge">
+          <svg viewBox="0 0 100 100">
+            <polygon points="18,10 40,10 50,24 60,10 82,10 62,38 82,66 60,66 50,52 40,66 18,66 38,38"
+                     fill="var(--logo-red)" transform="translate(0,-4) scale(0.62) translate(20,10)"/>
+          </svg>
+        </div>
+        <div class="goal-caption" id="goalCaption"><span id="goalLabel">色を指定</span><b id="goalText">あか</b></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-caption">120秒タイムアタック</div>
+      </div>
+    </div>
+
+    <div class="device-right">
+      <div class="board" id="board"></div>
+
+      <div class="challenge-overlay" id="challengeOverlay">
+        <div class="overlay-card">
+          <p class="overlay-title" id="overlayTitle">120秒チャレンジ</p>
+          <p class="overlay-desc" id="overlayDesc">時間内に、できるだけ多くのパズルを解こう</p>
+          <button class="overlay-btn" id="btnChallengeAction">▶ スタート</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pouch-wrap">
+    <p class="pouch-title"><span class="bag-ic">🧩</span>手持ちのブロック（<span id="fillCount">0 / 0</span> マス）</p>
+    <div class="color-tabs">
+      <button class="color-tab red active" data-color="red">あか</button>
+      <button class="color-tab blue" data-color="blue">あお</button>
+      <button class="color-tab yellow" data-color="yellow">きいろ</button>
+      <button class="color-tab green" data-color="green">みどり</button>
+    </div>
+    <div class="piece-tray" id="pieceTray"></div>
+    <div class="controls-row">
+      <button class="ctrl-btn" id="btnRotate"><span class="ic">↻</span>回転</button>
+      <button class="ctrl-btn" id="btnHint"><span class="ic">💡</span>ヒント</button>
+      <button class="ctrl-btn" id="btnReset"><span class="ic">⟲</span>やり直し</button>
+    </div>
+  </div>
+
+  <footer>ブロックを選んで右のパズル・ゾーンをタップ / 置いたブロックをタップすると外せます</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const COLORS = {
+    red:   {css:'var(--red)',   dark:'var(--red-d)',   label:'あか'},
+    blue:  {css:'var(--blue)',  dark:'var(--blue-d)',  label:'あお'},
+    yellow:{css:'var(--yellow)',dark:'var(--yellow-d)',label:'きいろ'},
+    green: {css:'var(--green)', dark:'var(--green-d)', label:'みどり'}
+  };
+
+  const BASE_SHAPES = {
+    L3:   [[0,0],[1,0],[1,1]],
+    I3:   [[0,0],[0,1],[0,2]],
+    S4:   [[1,0],[1,1],[0,1],[0,2]],
+    T4:   [[0,0],[0,1],[0,2],[1,1]],
+    O4:   [[0,0],[0,1],[1,0],[1,1]],
+    L4:   [[0,0],[1,0],[2,0],[2,1]],
+    P5:   [[0,0],[0,1],[1,0],[1,1],[2,0]],
+    PLUS5:[[1,0],[0,1],[1,1],[2,1],[1,2]]
+  };
+
+  const SHAPE_SETS = {
+    red:    ['L3','S4','T4','P5'],
+    blue:   ['I3','O4','L4','PLUS5'],
+    yellow: ['L3','T4','O4','P5'],
+    green:  ['I3','S4','L4','PLUS5']
+  };
+
+  const SIZE = 8;
+  const CHALLENGE_SECONDS = 120;
+
+  function rotate90(offsets){
+    let r = offsets.map(([r,c])=>[c, -r]);
+    const minR = Math.min(...r.map(p=>p[0]));
+    const minC = Math.min(...r.map(p=>p[1]));
+    return r.map(([r,c])=>[r-minR, c-minC]);
+  }
+
+  function shapeVariants(name){
+    let variants = [];
+    let cur = BASE_SHAPES[name].map(p=>p.slice());
+    for(let i=0;i<4;i++){
+      variants.push(cur);
+      cur = rotate90(cur);
+    }
+    return variants;
+  }
+
+  let level = 1;
+  let score = 0;
+  let timerHandle = null;
+  let challengeRemaining = CHALLENGE_SECONDS;
+  let mode = 'easy';
+  let phase = 'ready'; // 'ready' | 'running' | 'ended'
+
+  let targetCells = new Set();
+  let targetColor = 'red';
+  let placedPieces = [];
+  let cellOwner = {};
+  let pieceColorById = {};
+  let solutionPieces = [];
+
+  let activeTabColor = 'red';
+  let selectedShapeName = null;
+  let selectedRotation = 0;
+  let pieceIdCounter = 1;
+
+  const boardEl = document.getElementById('board');
+  const pieceTrayEl = document.getElementById('pieceTray');
+  const logoBadge = document.getElementById('logoBadge');
+  const goalLabel = document.getElementById('goalLabel');
+  const goalText = document.getElementById('goalText');
+  const colorTabsEl = document.querySelector('.color-tabs');
+  const fillCountEl = document.getElementById('fillCount');
+  const statLevel = document.getElementById('statLevel');
+  const statTime = document.getElementById('statTime');
+  const statScore = document.getElementById('statScore');
+  const toastEl = document.getElementById('toast');
+  const progressFill = document.getElementById('progressFill');
+  const overlayEl = document.getElementById('challengeOverlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayDesc = document.getElementById('overlayDesc');
+  const btnChallengeAction = document.getElementById('btnChallengeAction');
+
+  const cellEls = [];
+  function buildBoardDom(){
+    boardEl.innerHTML = '';
+    for(let r=0;r<SIZE;r++){
+      cellEls[r]=[];
+      for(let c=0;c<SIZE;c++){
+        const d = document.createElement('div');
+        d.className = 'cell';
+        d.dataset.r = r;
+        d.dataset.c = c;
+        d.addEventListener('click', ()=>onCellClick(r,c));
+        boardEl.appendChild(d);
+        cellEls[r][c]=d;
+      }
+    }
+  }
+  buildBoardDom();
+
+  function key(r,c){ return r+','+c; }
+
+  function refreshBoardVisual(){
+    for(let r=0;r<SIZE;r++){
+      for(let c=0;c<SIZE;c++){
+        const el = cellEls[r][c];
+        const k = key(r,c);
+        el.classList.remove('target','filled','neutral');
+        el.style.removeProperty('--target-c');
+        el.style.background = '';
+        if(targetCells.has(k) && !cellOwner[k]){
+          el.classList.add('target');
+          if(mode === 'easy'){
+            el.style.setProperty('--target-c', COLORS[targetColor].css);
+          } else {
+            el.classList.add('neutral');
+          }
+        }
+        if(cellOwner[k]){
+          el.classList.add('filled');
+          const colorKey = pieceColorById[cellOwner[k]];
+          const fillCss = COLORS[colorKey] ? COLORS[colorKey].css : 'var(--neutral)';
+          el.style.setProperty('--target-c', fillCss);
+          el.style.background = fillCss;
+        }
+      }
+    }
+    const filled = Object.keys(cellOwner).length;
+    fillCountEl.textContent = filled + ' / ' + targetCells.size;
+  }
+
+  const ALL_SHAPE_NAMES = Object.keys(BASE_SHAPES);
+  function colorsForShape(shapeName){
+    return Object.keys(SHAPE_SETS).filter(c => SHAPE_SETS[c].includes(shapeName));
+  }
+
+  function generateLevel(lv){
+    targetCells = new Set();
+    cellOwner = {};
+    pieceColorById = {};
+    placedPieces = [];
+    solutionPieces = [];
+
+    const colors = Object.keys(COLORS);
+    let shapePool;
+    if(mode === 'easy'){
+      targetColor = colors[Math.floor(Math.random()*colors.length)];
+      shapePool = SHAPE_SETS[targetColor];
+    } else {
+      targetColor = null;
+      shapePool = ALL_SHAPE_NAMES;
+    }
+
+    const pieceCount = Math.min(6, 2 + Math.floor((lv-1)/2));
+    const grid = Array.from({length:SIZE},()=>Array(SIZE).fill(false));
+
+    let placed = 0, attempts = 0;
+
+    while(placed < pieceCount && attempts < 400){
+      attempts++;
+      const shapeName = shapePool[Math.floor(Math.random()*shapePool.length)];
+      const rotIdx = Math.floor(Math.random()*4);
+      const offsets = shapeVariants(shapeName)[rotIdx];
+      const r0 = Math.floor(Math.random()*SIZE);
+      const c0 = Math.floor(Math.random()*SIZE);
+      const anchor = offsets[0];
+      const cells = offsets.map(([dr,dc])=>[r0 + dr - anchor[0], c0 + dc - anchor[1]]);
+
+      const valid = cells.every(([r,c])=> r>=0 && r<SIZE && c>=0 && c<SIZE && !grid[r][c]);
+      if(!valid) continue;
+
+      cells.forEach(([r,c])=> grid[r][c]=true);
+      let pieceColor;
+      if(mode === 'easy'){
+        pieceColor = targetColor;
+      } else {
+        const opts = colorsForShape(shapeName);
+        pieceColor = opts[Math.floor(Math.random()*opts.length)];
+      }
+      solutionPieces.push({shapeName, rotIdx, cells, color: pieceColor});
+      placed++;
+    }
+
+    solutionPieces.forEach(p=>{
+      p.cells.forEach(([r,c])=> targetCells.add(key(r,c)));
+    });
+
+    if(targetCells.size === 0){
+      targetCells.add(key(2,2)); targetCells.add(key(2,3)); targetCells.add(key(3,3));
+      const fallbackColor = mode === 'easy' ? targetColor : 'red';
+      solutionPieces.push({shapeName:'L3', rotIdx:0, cells:[[2,2],[2,3],[3,3]], color: fallbackColor});
+    }
+  }
+
+  function renderPieceTray(){
+    pieceTrayEl.innerHTML = '';
+    const names = SHAPE_SETS[activeTabColor];
+    names.forEach(shapeName=>{
+      const offsets = shapeVariants(shapeName)[selectedShapeName===shapeName ? selectedRotation : 0];
+      const card = document.createElement('div');
+      card.className = 'piece-card' + (selectedShapeName===shapeName ? ' selected':'');
+      card.addEventListener('click', ()=>{
+        if(phase !== 'running') return;
+        if(mode === 'easy' && activeTabColor !== targetColor){
+          showToast('今は「' + COLORS[targetColor].label + '」のブロックだけ使えるよ');
+        }
+        selectedShapeName = shapeName;
+        selectedRotation = 0;
+        renderPieceTray();
+      });
+
+      const maxR = Math.max(...offsets.map(p=>p[0]))+1;
+      const maxC = Math.max(...offsets.map(p=>p[1]))+1;
+      const grid = document.createElement('div');
+      grid.className = 'piece-grid';
+      grid.style.gridTemplateColumns = 'repeat(' + maxC + ', 14px)';
+      grid.style.gridTemplateRows = 'repeat(' + maxR + ', 14px)';
+
+      const set = new Set(offsets.map(([r,c])=>r+','+c));
+      for(let r=0;r<maxR;r++){
+        for(let c=0;c<maxC;c++){
+          const b = document.createElement('div');
+          b.className = 'piece-block' + (set.has(r+','+c) ? '' : ' empty');
+          if(set.has(r+','+c)){
+            b.style.background = COLORS[activeTabColor].css;
+          }
+          grid.appendChild(b);
+        }
+      }
+      card.appendChild(grid);
+      pieceTrayEl.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll('.color-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      if(phase !== 'running') return;
+      document.querySelectorAll('.color-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeTabColor = btn.dataset.color;
+      selectedShapeName = null;
+      renderPieceTray();
+    });
+  });
+
+  document.getElementById('btnRotate').addEventListener('click', ()=>{
+    if(phase !== 'running') return;
+    if(!selectedShapeName) return;
+    selectedRotation = (selectedRotation+1)%4;
+    renderPieceTray();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', ()=>{
+    if(phase !== 'running') return;
+    cellOwner = {};
+    pieceColorById = {};
+    placedPieces = [];
+    refreshBoardVisual();
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const newMode = btn.dataset.mode;
+      if(newMode === mode) return;
+      mode = newMode;
+      document.querySelectorAll('.mode-btn').forEach(b=> b.classList.toggle('active', b===btn));
+      goToReady();
+    });
+  });
+
+  btnChallengeAction.addEventListener('click', ()=>{
+    beginChallenge();
+  });
+
+  document.getElementById('btnHint').addEventListener('click', ()=>{
+    if(phase !== 'running') return;
+    const filledSet = new Set(Object.keys(cellOwner));
+    const candidate = solutionPieces.find(p=> !p.cells.every(([r,c])=> filledSet.has(key(r,c))) &&
+        p.cells.every(([r,c])=> !filledSet.has(key(r,c))) );
+    if(!candidate){
+      showToast('今置けるヒントはないよ。ブロックを外してみよう');
+      return;
+    }
+    const id = 'p'+(pieceIdCounter++);
+    candidate.cells.forEach(([r,c])=>{ cellOwner[key(r,c)] = id; });
+    pieceColorById[id] = candidate.color;
+    placedPieces.push({id, color:candidate.color, cells:candidate.cells});
+    refreshBoardVisual();
+    candidate.cells.forEach(([r,c])=>{
+      cellEls[r][c].classList.add('hint-flash');
+      setTimeout(()=>cellEls[r][c].classList.remove('hint-flash'), 1000);
+    });
+    checkWin();
+  });
+
+  function onCellClick(r,c){
+    if(phase !== 'running') return;
+    const k = key(r,c);
+
+    if(cellOwner[k]){
+      const pid = cellOwner[k];
+      placedPieces = placedPieces.filter(p=>{
+        if(p.id === pid){
+          p.cells.forEach(([rr,cc])=> delete cellOwner[key(rr,cc)]);
+          delete pieceColorById[pid];
+          return false;
+        }
+        return true;
+      });
+      refreshBoardVisual();
+      return;
+    }
+
+    if(!selectedShapeName){
+      showToast('下の「手持ちのブロック」から選んでね');
+      return;
+    }
+    if(mode === 'easy' && activeTabColor !== targetColor){
+      showToast('今は「' + COLORS[targetColor].label + '」のブロックだけ使えるよ');
+      flashBad(r,c);
+      return;
+    }
+
+    const offsets = shapeVariants(selectedShapeName)[selectedRotation];
+
+    // Try the clicked cell as every possible cell within the shape (not just
+    // the first/anchor cell) so that clicking ANY square of a correctly
+    // fitting piece places it.
+    let cells = null;
+    for(let i=0;i<offsets.length;i++){
+      const pivot = offsets[i];
+      const candidate = offsets.map(([dr,dc])=>[r + dr - pivot[0], c + dc - pivot[1]]);
+      const isValid = candidate.every(([rr,cc])=>{
+        if(rr<0||rr>=SIZE||cc<0||cc>=SIZE) return false;
+        const kk = key(rr,cc);
+        return targetCells.has(kk) && !cellOwner[kk];
+      });
+      if(isValid){
+        cells = candidate;
+        break;
+      }
+    }
+
+    if(!cells){
+      flashBad(r,c);
+      showToast('そこには置けないよ');
+      return;
+    }
+
+    const id = 'p'+(pieceIdCounter++);
+    cells.forEach(([rr,cc])=>{ cellOwner[key(rr,cc)] = id; });
+    pieceColorById[id] = activeTabColor;
+    placedPieces.push({id, color:activeTabColor, cells});
+    refreshBoardVisual();
+    checkWin();
+  }
+
+  function flashBad(r,c){
+    const el = cellEls[r][c];
+    el.classList.add('bad-flash');
+    setTimeout(()=>el.classList.remove('bad-flash'), 300);
+  }
+
+  function checkWin(){
+    if(Object.keys(cellOwner).length === targetCells.size){
+      score++;
+      statScore.textContent = score;
+      showToast('クリア！ 🎉 つぎのもんだいへ');
+      setTimeout(()=>{
+        if(phase !== 'running') return;
+        level++;
+        statLevel.textContent = level;
+        startLevel();
+      }, 900);
+    }
+  }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> toastEl.classList.remove('show'), 1600);
+  }
+
+  function formatTime(totalSeconds){
+    const m = String(Math.floor(totalSeconds/60)).padStart(2,'0');
+    const s = String(totalSeconds%60).padStart(2,'0');
+    return m+':'+s;
+  }
+
+  function startChallengeTimer(){
+    stopTimer();
+    challengeRemaining = CHALLENGE_SECONDS;
+    statTime.textContent = formatTime(challengeRemaining);
+    progressFill.style.width = '100%';
+    timerHandle = setInterval(()=>{
+      challengeRemaining--;
+      if(challengeRemaining <= 0){
+        challengeRemaining = 0;
+        statTime.textContent = formatTime(0);
+        progressFill.style.width = '0%';
+        endChallenge();
+        return;
+      }
+      statTime.textContent = formatTime(challengeRemaining);
+      progressFill.style.width = (challengeRemaining / CHALLENGE_SECONDS * 100) + '%';
+    },1000);
+  }
+  function stopTimer(){
+    if(timerHandle) clearInterval(timerHandle);
+    timerHandle = null;
+  }
+
+  function setLogoColor(colorKey){
+    const el = logoBadge.querySelector('polygon');
+    const css = colorKey === null ? 'var(--neutral)' : COLORS[colorKey].css;
+    el.style.setProperty('fill', css);
+  }
+
+  function applyGoalDisplay(){
+    if(mode === 'easy'){
+      goalLabel.textContent = '色を指定';
+      goalText.textContent = COLORS[targetColor].label;
+      setLogoColor(targetColor);
+      activeTabColor = targetColor;
+      colorTabsEl.classList.add('hidden');
+    } else {
+      goalLabel.textContent = '';
+      goalText.textContent = '自由に埋めよう';
+      setLogoColor(null);
+      colorTabsEl.classList.remove('hidden');
+      if(!COLORS[activeTabColor]) activeTabColor = 'red';
+    }
+    document.querySelectorAll('.color-tab').forEach(b=>{
+      b.classList.toggle('active', b.dataset.color === activeTabColor);
+    });
+  }
+
+  function startLevel(){
+    generateLevel(level);
+    applyGoalDisplay();
+    selectedShapeName = null;
+    renderPieceTray();
+    refreshBoardVisual();
+  }
+
+  function showOverlay(kind){
+    overlayEl.classList.remove('hidden');
+    if(kind === 'start'){
+      overlayTitle.textContent = '120秒チャレンジ';
+      overlayDesc.textContent = (mode === 'easy' ? 'EASY' : 'HARD') + 'モード：時間内にできるだけ多くのパズルを解こう';
+      btnChallengeAction.textContent = '▶ スタート';
+    } else {
+      overlayTitle.textContent = 'けっか発表！';
+      overlayDesc.textContent = '120秒で ' + score + ' 問クリアしました！';
+      btnChallengeAction.textContent = 'もう一度挑戦';
+    }
+  }
+  function hideOverlay(){
+    overlayEl.classList.add('hidden');
+  }
+
+  function beginChallenge(){
+    phase = 'running';
+    score = 0;
+    level = 1;
+    statScore.textContent = '0';
+    statLevel.textContent = '1';
+    cellOwner = {};
+    pieceColorById = {};
+    placedPieces = [];
+    hideOverlay();
+    startLevel();
+    startChallengeTimer();
+  }
+
+  function endChallenge(){
+    phase = 'ended';
+    stopTimer();
+    showOverlay('ended');
+  }
+
+  function goToReady(){
+    stopTimer();
+    phase = 'ready';
+    score = 0;
+    level = 1;
+    statScore.textContent = '0';
+    statLevel.textContent = '1';
+    challengeRemaining = CHALLENGE_SECONDS;
+    statTime.textContent = formatTime(CHALLENGE_SECONDS);
+    progressFill.style.width = '100%';
+    cellOwner = {};
+    pieceColorById = {};
+    placedPieces = [];
+    selectedShapeName = null;
+    generateLevel(level);
+    applyGoalDisplay();
+    renderPieceTray();
+    refreshBoardVisual();
+    showOverlay('start');
+  }
+
+  goToReady();
+})();
+</script>
+</body>
+</html>
